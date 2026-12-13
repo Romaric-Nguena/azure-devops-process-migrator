@@ -1,5 +1,22 @@
 # Rapport de validation
 
+## Audit de sécurité du 13 décembre 2026
+
+- Audit npm initial : `qs` 6.15.3, un paquet concerné par trois avis modérés
+  ([GHSA-x5fp-wj9c-mxmx](https://github.com/advisories/GHSA-x5fp-wj9c-mxmx),
+  [GHSA-4mjr-xmp4-gh2g](https://github.com/advisories/GHSA-4mjr-xmp4-gh2g),
+  [GHSA-6pq8-jhm2-2vcw](https://github.com/advisories/GHSA-6pq8-jhm2-2vcw)).
+- Verrou actualisé vers `qs` 6.17.2 et contrainte `overrides` empêchant le retour à une version affectée.
+- Audit npm après correction : zéro vulnérabilité détectée dans les dépendances directes/transitives.
+- Régression locale : 34 tests, 32 réussis, deux tests liés aux droits POSIX/symlinks ignorés sur le poste
+  Windows ; la CI Linux exécute aussi ces contrôles. `npm run check` et la vérification du paquet réussissent.
+- Tests sans PAT réel, organisation Azure DevOps réelle ou modification de processus distant.
+- Les restrictions de domaines acceptent uniquement Azure DevOps Services ; les installations Server sur
+  domaine personnalisé ne sont pas couvertes. Une validation fonctionnelle avec des accès Dev dédiés reste
+  distincte de ces tests de sécurité hors connexion.
+
+Le rapport historique ci-dessous décrit la validation antérieure, pas le nouvel état des dépendances.
+
 Date : 17 juillet 2026
 
 ## Environnement local

@@ -16,6 +16,7 @@ import {
 import { ICommandLineOptions, IConfigurationFile, Modes } from "../common/Interfaces";
 import { KnownError } from "../common/Errors";
 import { Utility } from "../common/Utilities";
+import { registerCommandLineSecrets, registerSecret } from "../common/Security";
 
 export const cliUsage = `Azure DevOps Process Migrator
 
@@ -41,6 +42,7 @@ export interface IParsedCommandLine {
 }
 
 export function parseCommandLine(argv: string[] = process.argv.slice(2)): IParsedCommandLine {
+    registerCommandLineSecrets(argv);
     const parsedArgs = minimist(argv, {
         string: ["mode", "config", "source-token", "target-token"],
         boolean: ["help", "version"],
@@ -58,7 +60,7 @@ export function parseCommandLine(argv: string[] = process.argv.slice(2)): IParse
         },
         unknown: (argument) => {
             if (argument.startsWith("-")) {
-                throw new KnownError(`Unknown command-line option '${argument}'.`);
+                throw new KnownError("Unknown command-line option. Use --help for supported options.");
             }
             return true;
         }
@@ -123,7 +125,7 @@ export async function ProcessConfigurationFile(commandLineOptions: ICommandLineO
         { allowTrailingComma: true }
     ) as IConfigurationFile;
 
-    if (parseErrors.length > 0 || !configuration || typeof configuration !== "object") {
+    if (parseErrors.length > 0 || !configuration || typeof configuration !== "object" || Array.isArray(configuration)) {
         const details = parseErrors.map((error) => printParseErrorCode(error.error)).join(", ");
         throw new KnownError(`Invalid JSONC configuration in '${configFile}'${details ? `: ${details}` : ""}.`);
     }
@@ -133,6 +135,8 @@ export async function ProcessConfigurationFile(commandLineOptions: ICommandLineO
         commandLineOptions.sourceToken || process.env[sourceTokenEnvironmentVariable] || configuration.sourceAccountToken;
     configuration.targetAccountToken =
         commandLineOptions.targetToken || process.env[targetTokenEnvironmentVariable] || configuration.targetAccountToken;
+    registerSecret(configuration.sourceAccountToken);
+    registerSecret(configuration.targetAccountToken);
 
     if (!Utility.validateConfiguration(configuration, commandLineOptions.mode)) {
         throw new KnownError("Configuration validation failed. Review the preceding validation messages.");

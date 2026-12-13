@@ -1,6 +1,4 @@
 import * as vsts from "azure-devops-node-api/WebApi";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
 import * as readline from "node:readline";
 import { defaultLogFileName } from "../common/Constants";
 import { IConfigurationOptions, IRestClients } from "../common/Interfaces";
@@ -8,14 +6,12 @@ import { logger } from "../common/Logger";
 import { Utility } from "../common/Utilities";
 import { KnownError } from "../common/Errors";
 import { ProcessApiAdapter } from "./ProcessApiAdapter";
+import { normalizeOrganizationUrl, registerSecret } from "../common/Security";
+import { writePrivateFile } from "./SecureFiles";
 
 export class NodeJsUtility extends Utility {
     public static async writeJsonToFile(exportFilename: string, payload: object): Promise<void> {
-        const folder = dirname(exportFilename);
-        if (!existsSync(folder)) {
-            mkdirSync(folder, { recursive: true });
-        }
-        writeFileSync(exportFilename, JSON.stringify(payload, null, 2), { encoding: "utf-8", flag: "w" });
+        writePrivateFile(exportFilename, JSON.stringify(payload, null, 2));
     }
 
     public static startCancellationListener(): void {
@@ -43,8 +39,7 @@ export class NodeJsUtility extends Utility {
     }
 
     public static async getRestClients(accountUrl: string, pat: string): Promise<IRestClients> {
-        const authHandler = vsts.getPersonalAccessTokenHandler(pat);
-        const webApi = new vsts.WebApi(accountUrl, authHandler);
+        const webApi = this.createAuthenticatedWebApi(accountUrl, pat);
         try {
             const witApi = await webApi.getWorkItemTrackingApi();
             const processApi = await webApi.getWorkItemTrackingProcessApi();
@@ -60,6 +55,17 @@ export class NodeJsUtility extends Utility {
                 `Failed to connect to '${accountUrl}' with the provided personal access token. Check the URL, token and permissions.`
             );
         }
+    }
+
+    public static createAuthenticatedWebApi(accountUrl: string, pat: string): vsts.WebApi {
+        registerSecret(pat);
+        const normalized = normalizeOrganizationUrl(accountUrl);
+        if (!normalized) throw new KnownError("Refusing to send credentials to an untrusted organization URL.");
+        const authHandler = vsts.getPersonalAccessTokenHandler(pat, false);
+        return new vsts.WebApi(normalized, authHandler, {
+            allowRedirects: false, allowRedirectDowngrade: false, ignoreSslError: false,
+            socketTimeout: 30000
+        });
     }
 
     private static _listener = (_value: string, key: readline.Key): void => {

@@ -13,7 +13,7 @@ CLI Node.js/TypeScript permettant d’exporter, d’importer et de migrer des **
 - PAT fournis par variables d’environnement plutôt que stockés dans Git.
 - Chemins compatibles Windows, Linux et macOS.
 - Tests automatisés hors connexion.
-- CI GitHub Actions sur Node.js 20, 22 et 24.
+- CI GitHub Actions sur Node.js 22, 24 et 26.
 - Dependabot pour les dépendances npm et GitHub Actions.
 
 ## Limites
@@ -26,7 +26,7 @@ CLI Node.js/TypeScript permettant d’exporter, d’importer et de migrer des **
 
 ## Prérequis
 
-- Node.js 20 ou supérieur.
+- Node.js 22 ou supérieur, sur une version LTS maintenue et à jour.
 - npm.
 - Un PAT pour chaque organisation concernée, avec les permissions Azure DevOps nécessaires pour lire et administrer les processus et les éléments de travail.
 - Un processus source de type hérité.

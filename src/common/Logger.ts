@@ -1,4 +1,5 @@
 import { LogLevel, ILogger } from "./Interfaces";
+import { redactSensitiveText } from "./Security";
 
 class ConsoleLogger implements ILogger {
     public logVerbose(message: string) {
@@ -27,7 +28,7 @@ class ConsoleLogger implements ILogger {
     }
 
     private _log(message: string, logLevel: LogLevel) {
-        const outputMessage: string = `[${LogLevel[logLevel].toUpperCase()}] [${(new Date(Date.now())).toISOString()}] ${message}`;
+        const outputMessage: string = `[${LogLevel[logLevel].toUpperCase()}] [${(new Date(Date.now())).toISOString()}] ${redactSensitiveText(message)}`;
         console.log(outputMessage);
     }
 }

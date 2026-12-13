@@ -2,7 +2,7 @@
 
 ## Environnement
 
-- Node.js 20, 22 ou 24
+- Node.js 22, 24 ou 26
 - npm
 
 ## Installation
