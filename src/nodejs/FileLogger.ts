@@ -1,17 +1,11 @@
-import { appendFileSync, existsSync, mkdirSync, unlinkSync } from "node:fs";
-import { dirname } from "node:path";
 import { ILogger, LogLevel } from "../common/Interfaces";
 import { SetLogger } from "../common/Logger";
+import { redactSensitiveText } from "../common/Security";
+import { writePrivateFile } from "./SecureFiles";
 
 export class FileLogger implements ILogger {
     constructor(private readonly logFilename: string, private readonly maxLogLevel: LogLevel) {
-        const folder = dirname(logFilename);
-        if (!existsSync(folder)) {
-            mkdirSync(folder, { recursive: true });
-        }
-        if (existsSync(logFilename)) {
-            unlinkSync(logFilename);
-        }
+        writePrivateFile(logFilename, "");
     }
 
     public logVerbose(message: string): void { this.log(message, LogLevel.verbose); }
@@ -29,11 +23,11 @@ export class FileLogger implements ILogger {
     }
 
     private log(message: string, logLevel: LogLevel): void {
-        const outputMessage = `[${LogLevel[logLevel].toUpperCase()}] [${new Date().toISOString()}] ${message}`;
+        const outputMessage = `[${LogLevel[logLevel].toUpperCase()}] [${new Date().toISOString()}] ${redactSensitiveText(message)}`;
         if (logLevel <= this.maxLogLevel) {
             console.log(outputMessage);
         }
-        appendFileSync(this.logFilename, `${outputMessage}\n`, { encoding: "utf-8" });
+        writePrivateFile(this.logFilename, `${outputMessage}\n`, true);
     }
 }
 

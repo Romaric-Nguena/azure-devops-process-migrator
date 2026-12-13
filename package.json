@@ -15,13 +15,14 @@
     "SECURITY.md"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('build', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.js",
     "check": "npm test && npm pack --dry-run",
+    "audit:security": "npm audit --audit-level=low",
     "start": "node build/nodejs/Main.js",
     "prepack": "npm run build"
   },
@@ -48,6 +49,9 @@
     "azure-devops-node-api": "16.0.0",
     "jsonc-parser": "^3.3.1",
     "minimist": "^1.2.8"
+  },
+  "overrides": {
+    "qs": "^6.17.2"
   },
   "devDependencies": {
     "@types/minimist": "^1.2.5",

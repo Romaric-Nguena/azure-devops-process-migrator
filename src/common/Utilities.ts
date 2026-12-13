@@ -6,6 +6,7 @@ import { logger } from "./Logger";
 import { Modes, IConfigurationFile, LogLevel, ICommandLineOptions } from "./Interfaces";
 import { randomUUID } from "node:crypto";
 import { regexRemoveHyphen } from "./Constants";
+import { normalizeOrganizationUrl } from "./Security";
 
 export class Utility {
     /** Convert from WITProcess FieldModel to WITProcessDefinitions FieldModel
@@ -173,10 +174,10 @@ export class Utility {
     public static validateConfiguration(configuration: IConfigurationFile, mode: Modes): boolean {
         if (mode === Modes.export || mode === Modes.migrate) {
             if (!configuration.sourceAccountUrl || !Utility.isValidAccountUrl(configuration.sourceAccountUrl)) {
-                logger.logError(`[Configuration validation] Missing or invalid source account url: '${configuration.sourceAccountUrl}'.`);
+                logger.logError("[Configuration validation] Invalid source URL. Use an Azure DevOps Services organization HTTPS URL without credentials, query, or fragment.");
                 return false;
             }
-            if (!configuration.sourceAccountToken) {
+            if (typeof configuration.sourceAccountToken !== "string" || !configuration.sourceAccountToken.trim()) {
                 logger.logError(`[Configuration validation] Missing personal access token for source account.`);
                 return false;
             }
@@ -188,10 +189,10 @@ export class Utility {
 
         if (mode === Modes.import || mode === Modes.migrate) {
             if (!configuration.targetAccountUrl || !Utility.isValidAccountUrl(configuration.targetAccountUrl)) {
-                logger.logError(`[Configuration validation] Missing or invalid target account url: '${configuration.targetAccountUrl}'.`);
+                logger.logError("[Configuration validation] Invalid target URL. Use an Azure DevOps Services organization HTTPS URL without credentials, query, or fragment.");
                 return false;
             }
-            if (!configuration.targetAccountToken) {
+            if (typeof configuration.targetAccountToken !== "string" || !configuration.targetAccountToken.trim()) {
                 logger.logError(`[Configuration validation] Missing personal access token for target account.`);
                 return false;
             }
@@ -222,13 +223,7 @@ export class Utility {
     }
 
     private static isValidAccountUrl(value: string): boolean {
-        try {
-            const parsed = new URL(value);
-            return parsed.protocol === "https:" && Boolean(parsed.hostname);
-        }
-        catch {
-            return false;
-        }
+        return normalizeOrganizationUrl(value) !== undefined;
     }
 
     public static didUserCancel(): boolean {

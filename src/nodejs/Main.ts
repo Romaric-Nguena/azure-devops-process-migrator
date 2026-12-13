@@ -11,8 +11,12 @@ import { ProcessImporter } from "../common/ProcessImporter";
 import { cliUsage, parseCommandLine, ProcessConfigurationFile } from "./ConfigurationProcessor";
 import { InitializeFileLogger } from "./FileLogger";
 import { NodeJsUtility } from "./NodeJsUtilities";
+import { registerSecret, resetLogSecrets } from "../common/Security";
 
 export async function run(argv: string[] = process.argv.slice(2)): Promise<number> {
+    resetLogSecrets();
+    registerSecret(process.env.AZDO_SOURCE_PAT);
+    registerSecret(process.env.AZDO_TARGET_PAT);
     const startedAt = Date.now();
 
     try {
